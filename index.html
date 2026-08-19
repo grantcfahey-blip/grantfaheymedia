@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grant Fahey — Sports Media</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --panel:#F4F4F2;
+    --panel-line:#E2E2DE;
+    --amber:#00539B;
+    --amber-dim:#BFD6E9;
+    --ink:#111213;
+    --ink-dim:#6B6E70;
+    --court:#012169;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Anton', sans-serif; letter-spacing:0.5px;}
+  .label{font-family:'Oswald', sans-serif; text-transform:uppercase; letter-spacing:2px;}
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 5vw;
+    background:rgba(255,255,255,0.9);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--panel-line);
+  }
+  .logo{font-family:'Anton', sans-serif; font-size:22px; letter-spacing:1px;}
+  .logo span{color:var(--amber);}
+  .nav-links{display:flex; gap:36px; list-style:none;}
+  .nav-links a{
+    color:var(--ink-dim); text-decoration:none;
+    font-family:'Oswald', sans-serif; font-size:14px; letter-spacing:1.5px; text-transform:uppercase;
+    position:relative; padding-bottom:4px; cursor:pointer;
+    transition:color 0.25s;
+  }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:2px;
+    background:var(--amber); transition:width 0.3s;
+  }
+  .nav-links a:hover, .nav-links a.active{color:var(--ink);}
+  .nav-links a:hover::after, .nav-links a.active::after{width:100%;}
+  .nav-toggle{display:none; background:none; border:none; color:var(--ink); font-size:26px; cursor:pointer;}
+
+  section{display:none; min-height:100vh; padding:100px 5vw 80px;}
+  section.active{display:block;}
+
+  /* HOME */
+  #home{
+    display:none; min-height:calc(100vh - 70px); padding:0 5vw;
+    align-items:center; position:relative; overflow:hidden;
+  }
+  #home.active{display:flex;}
+  .hero-bg{position:absolute; inset:0; z-index:0;}
+  .hero-bg img, .hero-bg video{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .hero-bg::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.25) 100%);
+  }
+  .hero-grid{display:grid; grid-template-columns:1fr; gap:60px; align-items:center; width:100%; position:relative; z-index:1;}
+  .hero-eyebrow{
+    font-family:'Oswald',sans-serif; letter-spacing:4px; text-transform:uppercase;
+    color:var(--amber); font-size:13px; margin-bottom:18px; display:block;
+  }
+  .hero-title{
+    font-size:clamp(48px, 7vw, 92px); line-height:0.95; margin-bottom:22px;
+    color:var(--ink);
+  }
+  .hero-title .accent{color:var(--amber);}
+  .hero-sub{
+    color:var(--ink-dim); font-size:18px; line-height:1.6; max-width:480px; margin-bottom:34px;
+  }
+  .hero-stats{display:flex; gap:40px; margin-bottom:36px;}
+  .stat-num{font-family:'Anton',sans-serif; font-size:34px; color:var(--ink);}
+  .stat-label{font-family:'Oswald',sans-serif; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--ink-dim);}
+  .hero-links{display:flex; gap:26px; margin-bottom:34px;}
+  .hero-links a{
+    font-family:'Oswald',sans-serif; font-size:13px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--ink-dim); text-decoration:none; border-bottom:1px solid var(--panel-line);
+    padding-bottom:4px; transition:color 0.25s, border-color 0.25s;
+  }
+  .hero-links a:hover{color:var(--amber); border-color:var(--amber);}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--amber); color:#161311; font-family:'Oswald',sans-serif;
+    font-weight:600; letter-spacing:1.5px; text-transform:uppercase; font-size:14px;
+    padding:16px 30px; border:none; cursor:pointer; text-decoration:none;
+    transition:transform 0.2s, background 0.2s;
+  }
+  .btn:hover{transform:translateY(-2px); background:#f3b658;}
+
+  .hero-visual{
+    aspect-ratio:3/4; background:linear-gradient(155deg,#F0F0EC,#E4E4DE);
+    border:1px solid var(--panel-line); position:relative; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-visual::before{
+    content:''; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0 1px, transparent 1px 40px),
+                      repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0 1px, transparent 1px 40px);
+  }
+  .jersey-num{font-family:'Anton',sans-serif; font-size:180px; color:rgba(0,83,155,0.14);}
+
+  /* SECTION HEADER (shared) */
+  .sec-head{margin-bottom:50px;}
+  .sec-eyebrow{font-family:'Oswald',sans-serif; color:var(--amber); letter-spacing:3px; text-transform:uppercase; font-size:13px; margin-bottom:10px; display:block;}
+  .sec-title{font-size:clamp(36px,5vw,56px);}
+
+  /* PORTFOLIO */
+  .cat-tabs{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:44px;}
+  .cat-tab{
+    font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:1.5px; font-size:13px;
+    padding:10px 22px; border:1px solid var(--panel-line); background:transparent; color:var(--ink-dim);
+    cursor:pointer; transition:all 0.25s;
+  }
+  .cat-tab:hover{border-color:var(--amber-dim); color:var(--ink);}
+  .cat-tab.active{background:var(--amber); color:#161311; border-color:var(--amber);}
+
+  .cat-panel{display:none;}
+  .cat-panel.active{display:block; animation:fadeIn 0.4s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:22px;}
+  .tile{
+    aspect-ratio:4/5; background:var(--panel); border:1px solid var(--panel-line);
+    position:relative; overflow:hidden; cursor:pointer;
+    display:flex; align-items:flex-end; padding:18px;
+    transition:border-color 0.25s;
+  }
+  .tile:hover{border-color:var(--amber-dim);}
+  .tile::before{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(155deg,#F0F0EC,#E4E4DE);
+  }
+  .tile-plus{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    font-family:'Anton',sans-serif; font-size:34px; color:var(--panel-line);
+  }
+  .tile-label{
+    position:relative; font-family:'Oswald',sans-serif; font-size:13px;
+    letter-spacing:1px; text-transform:uppercase; color:var(--ink-dim);
+  }
+
+  /* PROJECTS */
+  .project-card{
+    display:grid; grid-template-columns:1fr 1fr; gap:50px; align-items:center;
+    padding:50px 0; border-bottom:1px solid var(--panel-line);
+  }
+  .project-card:last-child{border-bottom:none;}
+  .project-visual{
+    aspect-ratio:16/10; background:linear-gradient(155deg,#F0F0EC,#E4E4DE);
+    border:1px solid var(--panel-line); display:flex; align-items:center; justify-content:center;
+  }
+  .project-tag{
+    font-family:'Oswald',sans-serif; color:var(--court); letter-spacing:2px; text-transform:uppercase;
+    font-size:12px; margin-bottom:12px; display:block;
+  }
+  .project-title{font-size:32px; margin-bottom:14px;}
+  .project-desc{color:var(--ink-dim); line-height:1.6; margin-bottom:18px;}
+
+  /* CONTACT */
+  #contact .sec-head{text-align:center; margin-bottom:60px;}
+  .contact-wrap{max-width:560px; margin:0 auto; text-align:center;}
+  .contact-list{list-style:none; display:flex; flex-direction:column; gap:22px; margin-top:40px;}
+  .contact-list a{
+    color:var(--ink); text-decoration:none; font-family:'Oswald',sans-serif;
+    font-size:20px; letter-spacing:0.5px; border-bottom:1px solid var(--panel-line);
+    padding-bottom:18px; transition:color 0.25s;
+  }
+  .contact-list a:hover{color:var(--amber);}
+  .contact-list .k{color:var(--ink-dim); font-size:12px; letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:6px;}
+
+  footer{
+    text-align:center; padding:30px; color:var(--ink-dim); font-family:'Oswald',sans-serif;
+    font-size:12px; letter-spacing:1.5px; text-transform:uppercase; border-top:1px solid var(--panel-line);
+  }
+
+  @media (max-width:860px){
+    .nav-links{
+      position:fixed; top:64px; right:0; height:calc(100vh - 64px); width:260px;
+      background:var(--bg); flex-direction:column; padding:40px 30px; gap:28px;
+      transform:translateX(100%); transition:transform 0.3s; border-left:1px solid var(--panel-line);
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-toggle{display:block;}
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{display:none;}
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .project-card{grid-template-columns:1fr;}
+    .hero-stats{flex-wrap:wrap; gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">GRANT FAHEY<span>&nbsp;MEDIA</span></div>
+  <button class="nav-toggle" id="navToggle">&#9776;</button>
+  <ul class="nav-links" id="navLinks">
+    <li><a data-target="home" class="active">Home</a></li>
+    <li><a data-target="portfolio">Portfolio</a></li>
+    <li><a data-target="work">Events</a></li>
+    <li><a data-target="contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="hero-grid">
+    <div>
+      <span class="hero-eyebrow">Sports Videography &amp; Editing</span>
+      <h1 class="hero-title display">GRANT FAHEY<br><span class="accent">MEDIA</span></h1>
+      <div class="hero-links">
+        <a href="https://www.instagram.com/fahey.flicks/" target="_blank">Instagram</a>
+        <a href="https://www.linkedin.com/in/grant-fahey-224654283" target="_blank">LinkedIn</a>
+      </div>
+      <a class="btn" data-target="portfolio">View Portfolio &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="sec-head">
+    <span class="sec-eyebrow">Browse by Sport</span>
+    <h2 class="sec-title display">Portfolio</h2>
+  </div>
+
+  <div class="cat-tabs">
+    <button class="cat-tab active" data-cat="basketball">Basketball</button>
+    <button class="cat-tab" data-cat="football">Football</button>
+    <button class="cat-tab" data-cat="mixtapes">Mixtapes</button>
+  </div>
+
+  <div class="cat-panel active" id="cat-basketball">
+    <div class="grid">
+      <div class="tile"><span class="tile-plus">+</span><span class="tile-label">Basketball Photo 01</span></div>
+      <div class="tile"><span class="tile-plus">+</span><span class="tile-label">Basketball Photo 02</span></div>
+      <div class="tile"><span class="tile-plus">+</span><span class="tile-label">Basketball Photo 03</span></div>
+      <div class="tile"><span class="tile-plus">+</span><span class="tile-label">Basketball Photo 04</span></div>
+      <div class="tile"><span class="tile-plus">+</span><span class="tile-label">Basketball Photo 05</span></div>
+      <div class="tile"><span class="tile-plus">+</span><span class="tile-label">Basketball Photo 06</span></div>
+    </div>
+  </div>
+
+  <div class="cat-panel" id="cat-football">
+    <div class="grid">
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/0zyCjRdX/3L8A7866-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/JszQ0Vcd/3L8A7963-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/ZW5Lntxq/3L8A8097-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/MnpYH2mH/3L8A8186-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/LJ8V5K3d/3L8A8205-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/ppZZPX83/3L8A8213-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/9DQB05Yj/3L8A8298-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/SnxGRF7P/3L8A8338-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/ts4zJQNR/3L8A8342-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/K185jSDG/3L8A8378-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/yD8Tx4yB/3L8A8412-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/xXp3bx6Q/3L8A8433-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/xX1P8D3C/3L8A8551-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/87zbcQB2/3L8A8584-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+      <div class="tile" style="padding:0;"><img src="https://i.postimg.cc/ppZZPX87/3L8A8592-copy-2.jpg" alt="Football photo" style="width:100%; height:100%; object-fit:cover;"></div>
+    </div>
+  </div>
+
+  <div class="cat-panel" id="cat-mixtapes">
+    <div class="grid">
+      <div class="tile" style="padding:0; aspect-ratio:9/16;">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DT85_3IkgSf/" data-instgrm-version="14" style="width:100%; height:100%; margin:0;"></blockquote>
+      </div>
+      <div class="tile" style="padding:0; aspect-ratio:9/16;">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DRbEmGzEdSC/" data-instgrm-version="14" style="width:100%; height:100%; margin:0;"></blockquote>
+      </div>
+      <div class="tile" style="padding:0; aspect-ratio:9/16; display:flex; align-items:center; justify-content:center;">
+        <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@fahey.flicks/video/7576061289399651614" data-video-id="7576061289399651614" style="max-width:100%; min-width:auto; margin:0;">
+          <section></section>
+        </blockquote>
+      </div>
+      <div class="tile" style="padding:0; aspect-ratio:9/16;">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DF0_KT6s8kT/" data-instgrm-version="14" style="width:100%; height:100%; margin:0;"></blockquote>
+      </div>
+      <div class="tile" style="padding:0; aspect-ratio:9/16;">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DFhwZbaxz-4/" data-instgrm-version="14" style="width:100%; height:100%; margin:0;"></blockquote>
+      </div>
+      <div class="tile" style="padding:0; aspect-ratio:9/16;">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DG2D9usIcU2/" data-instgrm-version="14" style="width:100%; height:100%; margin:0;"></blockquote>
+      </div>
+      <div class="tile" style="padding:0; aspect-ratio:9/16;">
+        <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DGCZIL0oiVd/" data-instgrm-version="14" style="width:100%; height:100%; margin:0;"></blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MY WORK -->
+<section id="work">
+  <div class="sec-head">
+    <span class="sec-eyebrow">Featured Events</span>
+    <h2 class="sec-title display">Events</h2>
+  </div>
+
+  <div class="project-card">
+    <div class="project-visual" style="padding:0; overflow:hidden;">
+      <iframe src="https://player.vimeo.com/video/1193401925" width="100%" height="100%" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="aspect-ratio:16/10; display:block;"></iframe>
+    </div>
+    <div>
+      <span class="project-tag">Senior Project</span>
+      <h3 class="project-title display">Senior Project</h3>
+      <p class="project-desc">Video project produced as part of senior year.</p>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-visual" style="padding:0; overflow:hidden;"><img src="images/events/ucla-logo.png" alt="UCLA logo" style="width:100%; height:100%; object-fit:cover;"></div>
+    <div>
+      <span class="project-tag">Football</span>
+      <h3 class="project-title display">UCLA Spring Camp Practice</h3>
+      <p class="project-desc">Shot photo content for a UCLA football spring camp practice — sideline and field-level coverage.</p>
+    </div>
+  </div>
+
+  <div class="project-card">
+    <div class="project-visual" style="padding:0; overflow:hidden;"><img src="images/events/nxtup-logo.png" alt="NXTUP Hoops logo" style="width:100%; height:100%; object-fit:cover;"></div>
+    <div>
+      <span class="project-tag">Basketball · Showcase</span>
+      <h3 class="project-title display">NXTUP Hoops Showcase</h3>
+      <p class="project-desc">One of four interns selected for one of the top basketball showcases in Los Angeles. Supported event operations and content coverage across the three-day event.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="sec-head">
+      <span class="sec-eyebrow">Get In Touch</span>
+      <h2 class="sec-title display">Contact</h2>
+    </div>
+    <ul class="contact-list">
+      <li><span class="k">Email</span><a href="mailto:grantfahey@icloud.com">grantfahey@icloud.com</a></li>
+      <li><span class="k">Phone</span><a href="tel:3107468998">310-746-8998</a></li>
+      <li><span class="k">Instagram</span><a href="https://instagram.com/fahey.flicks" target="_blank">@fahey.flicks</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer>Grant Fahey — Sports Media Portfolio</footer>
+
+<script>
+  const links = document.querySelectorAll('[data-target]');
+  const sections = document.querySelectorAll('section');
+  const navLinksEl = document.getElementById('navLinks');
+  const navToggle = document.getElementById('navToggle');
+
+  function showSection(target){
+    sections.forEach(s => s.classList.toggle('active', s.id === target));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.toggle('active', a.dataset.target === target));
+    window.scrollTo({top:0, behavior:'instant'});
+    navLinksEl.classList.remove('open');
+  }
+
+  links.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      showSection(link.dataset.target);
+    });
+  });
+
+  navToggle.addEventListener('click', () => navLinksEl.classList.toggle('open'));
+
+  const catTabs = document.querySelectorAll('.cat-tab');
+  const catPanels = document.querySelectorAll('.cat-panel');
+  catTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      catTabs.forEach(t => t.classList.remove('active'));
+      catPanels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('cat-' + tab.dataset.cat).classList.add('active');
+    });
+  });
+</script>
+
+<script async src="//www.instagram.com/embed.js"></script>
+<script async src="https://www.tiktok.com/embed.js"></script>
+</body>
+</html>
